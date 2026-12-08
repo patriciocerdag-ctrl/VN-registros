@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Pacientes VN</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23256b5e'/><text x='50' y='64' font-size='42' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>VN</text></svg>">
+<style>
+  :root{
+    --bg:#f5f4ef; --card:#ffffff; --ink:#1f2a28; --muted:#6b7673; --line:#e4e2da;
+    --brand:#256b5e; --brand-soft:#e3efeb;
+    --activo:#1f7a52; --activo-bg:#e2f3ea;
+    --pre:#a66400; --pre-bg:#fbefd9;
+    --egreso:#5b6472; --egreso-bg:#eceef2;
+    --danger:#b42318;
+    --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+
+  /* Barra superior */
+  header{position:sticky;top:0;z-index:20;background:rgba(245,244,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;gap:10px;padding:12px 0}
+  .logo{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+  h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}
+  .sp{flex:1}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn:hover{border-color:#cfccc1}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn.icon{padding:9px 11px}
+  .btn:disabled{opacity:.55;cursor:default}
+
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:0 0 12px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;display:flex;gap:8px;align-items:center}
+  .tab .n{font-size:13px;background:var(--bg);border-radius:999px;padding:0 8px;color:var(--muted);font-weight:600}
+  .tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .tab[aria-selected="true"] .n{background:rgba(255,255,255,.18);color:#fff}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px 9px 36px;outline:none}
+  .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+
+  /* Lista */
+  main.wrap{padding-top:18px;padding-bottom:90px}
+  .grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s, transform .15s}
+  .card:hover{border-color:#cfccc1}
+  .card.flash{animation:flash 1.6s ease}
+  @keyframes flash{0%{box-shadow:0 0 0 4px var(--brand-soft);border-color:var(--brand)}100%{}}
+  .row1{display:flex;align-items:flex-start;gap:10px}
+  .name{font-weight:650;font-size:17px;line-height:1.25}
+  .sub{color:var(--muted);font-size:14px}
+  .pill{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;border:0;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .st-activo{background:var(--activo-bg);color:var(--activo)}
+  .st-pre{background:var(--pre-bg);color:var(--pre)}
+  .st-egreso{background:var(--egreso-bg);color:var(--egreso)}
+  .st-otro{background:#eee;color:#555}
+  .pill.btnpill:hover{filter:brightness(.96)}
+  .facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+  .facts span{color:var(--muted)}
+  .facts b{font-weight:600;color:var(--ink)}
+  .links{display:flex;gap:8px;flex-wrap:wrap}
+  .lnk{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;text-decoration:none;color:var(--brand);display:inline-flex;gap:5px;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lnk:hover{background:var(--brand-soft)}
+  .flag{font-size:12px;font-weight:600;color:var(--danger);background:#fdecea;border-radius:6px;padding:2px 7px}
+
+  .empty{text-align:center;color:var(--muted);padding:60px 20px}
+  .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+
+  /* Botón flotante móvil */
+  .fab{display:none;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;border-radius:999px;padding:14px 20px;box-shadow:0 6px 20px rgba(37,107,94,.35)}
+  @media (max-width:640px){
+    .fab{display:inline-flex}
+    .hide-sm{display:none}
+    h1{font-size:17px}
+    .grid{grid-template-columns:1fr}
+    .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  }
+
+  /* Diálogos */
+  dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25);color:var(--ink)}
+  dialog::backdrop{background:rgba(20,28,26,.45)}
+  .dlg{display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+  .dlg-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .dlg-h h2{font-size:18px;margin:0;flex:1}
+  .dlg-b{padding:16px 18px;overflow:auto}
+  .dlg-f{display:flex;gap:10px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line);background:#fbfaf7;border-radius:0 0 18px 18px}
+  .x{border:0;background:transparent;font-size:22px;line-height:1;padding:4px 8px;border-radius:8px;color:var(--muted)}
+  .x:hover{background:var(--bg)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  .f{display:flex;flex-direction:column;gap:5px}
+  .f.full{grid-column:1/-1}
+  .f label{font-size:13px;font-weight:600;color:var(--muted)}
+  .f input,.f select{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;outline:none;width:100%}
+  .f input:focus,.f select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .hint{font-size:12px;color:var(--muted)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px}
+  .seg button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .check{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .check input{width:20px;height:20px;accent-color:var(--brand)}
+  .sect{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px;grid-column:1/-1}
+  .sect:first-child{margin-top:0}
+  @media (max-width:520px){.fields{grid-template-columns:1fr}}
+
+  /* Aviso */
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:11px 16px;display:flex;gap:14px;align-items:center;z-index:50;transition:.2s;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+  .toast.err{background:var(--danger)}
+  .toast button{background:transparent;border:0;color:#9fe0cf;font-weight:700;padding:0}
+
+  .loading{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--muted);padding:60px}
+  .spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .sync{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">VN</div>
+      <h1>Pacientes</h1>
+      <span class="sync hide-sm" id="sync"></span>
+      <div class="sp"></div>
+      <button class="btn icon" id="btnRefresh" title="Actualizar desde Google Sheets" aria-label="Actualizar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <button class="btn icon" id="btnConfig" title="Configuración" aria-label="Configuración">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="btn primary hide-sm" id="btnNew">+ Nuevo paciente</button>
+    </div>
+    <div class="tools">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar por nombre, RUT o comuna…" autocomplete="off">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap"><div id="list"></div></main>
+
+<button class="btn primary fab" id="fab">+ Nuevo</button>
+
+<!-- Editar / nuevo -->
+<dialog id="dlgEdit">
+  <form class="dlg" id="formEdit" method="dialog">
+    <div class="dlg-h"><h2 id="editTitle">Paciente</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="dlg-b"><div class="fields" id="fields"></div></div>
+    <div class="dlg-f">
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="submit" class="btn primary" id="btnSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Cambio rápido de estado -->
+<dialog id="dlgEstado">
+  <div class="dlg">
+    <div class="dlg-h"><h2 id="estTitle">Cambiar estado</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="dlg-b">
+      <div class="f"><label>Estado</label><div class="seg" id="estSeg"></div></div>
+      <div class="f" style="margin-top:14px"><label>Modalidad</label><div class="seg" id="modSeg"></div></div>
+    </div>
+    <div class="dlg-f">
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="button" class="btn primary" id="btnEstOk">Guardar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Configuración -->
+<dialog id="dlgConfig">
+  <form class="dlg" id="formConfig" method="dialog">
+    <div class="dlg-h"><h2>Conectar con Google Sheets</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="dlg-b">
+      <div class="fields">
+        <div class="f full" id="cfgUrlBox"><label for="cfgUrl">URL de la aplicación web (Apps Script)</label>
+          <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" required>
+          <span class="hint">La obtienes en Apps Script → Implementar → Administrar implementaciones.</span></div>
+        <div class="f full"><label for="cfgKey">Clave</label>
+          <input id="cfgKey" type="password" required autocomplete="current-password">
+          <span class="hint">La misma CLAVE que pusiste en Code.gs. Se guarda solo en este navegador.</span></div>
+      </div>
+    </div>
+    <div class="dlg-f">
+      <button type="button" class="btn" id="btnLogout" title="Borra la URL y la clave de este navegador">Olvidar en este equipo</button>
+      <div class="sp"></div>
+      <button type="submit" class="btn primary">Conectar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
+
+<script>
+/* ===================== URL DEL SCRIPT =====================
+   Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec).
+   Con esto la web queda conectada y solo pedirá la clave.            */
+const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbw6T9FAo6iBFGT5v1wOD5MiGnBgzMSUj9qnlTrZYwSyArT5wOCyLfD_Q580dTaaTwhk/exec';
+
+/* ===================== Configuración de columnas ===================== */
+const C = {
+  nombre:'Nombre', rut:'RUT', edad:'Edad', fnac:'Fecha nacimiento', estado:'Estado',
+  modalidad:'Modalidad', sesiones:'Número sesiones al mes', dir:'Dirección',
+  comuna:'Comuna', ficha:'Ficha', carpeta:'Carpeta', informe:'Hacer informe'
+};
+const ESTADOS = ['Activo','Pre Ingreso','Egreso'];
+const MODALIDADES = {
+  'Activo':['Residencial','Ambulatorio','Seguimiento'],
+  'Pre Ingreso':['-'],
+  'Egreso':['Egreso administrativo','Egreso terapeutico']
+};
+const TABS = [
+  {id:'Activo', label:'Activos'},
+  {id:'Pre Ingreso', label:'Pre ingreso'},
+  {id:'Egreso', label:'Egresados'},
+  {id:'*', label:'Todos'}
+];
+const LINK_COLS = [C.ficha, C.carpeta];
+const LS = {url:'pvn_url', key:'pvn_clave'};
+
+/* ===================== Estado ===================== */
+let S = { enc:[], pacientes:[], tab:'Activo', q:'', loaded:false, lastSync:null };
+
+/* ===================== Utilidades ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const vacio = v => v === undefined || v === null || String(v).trim() === '' || String(v).trim() === '-';
+function estadoCanon(e){
+  const n = norm(e);
+  if (n.startsWith('activ')) return 'Activo';
+  if (n.startsWith('pre')) return 'Pre Ingreso';
+  if (n.startsWith('egres')) return 'Egreso';
+  return e || '';
+}
+function claseEstado(e){
+  return {'Activo':'st-activo','Pre Ingreso':'st-pre','Egreso':'st-egreso'}[estadoCanon(e)] || 'st-otro';
+}
+function edadDesde(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
+  const hoy = new Date(); let e = hoy.getFullYear() - +m[1];
+  if (hoy.getMonth()+1 < +m[2] || (hoy.getMonth()+1 === +m[2] && hoy.getDate() < +m[3])) e--;
+  return e >= 0 && e < 130 ? String(e) : '';
+}
+function isoDesdeTexto(t){ // d/m/aaaa -> aaaa-mm-dd
+  const m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(String(t||'').trim());
+  return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : '';
+}
+function isoAFecha(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m ? `${+m[3]}/${+m[2]}/${m[1]}` : ''; }
+const esVerdadero = v => v === true || /^(true|verdadero|si|sí|x|1)$/i.test(String(v ?? '').trim());
+
+let toastTimer;
+function toast(msg, {error=false, accion=null, etiqueta='Deshacer'}={}){
+  const t = $('#toast'); $('#toastMsg').textContent = msg;
+  t.classList.toggle('err', error);
+  const b = $('#toastBtn'); b.hidden = !accion; b.textContent = etiqueta;
+  b.onclick = () => { t.classList.remove('show'); accion && accion(); };
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), accion ? 7000 : (error ? 6000 : 3000));
+}
+
+/* ===================== API (Apps Script) ===================== */
+function getUrl(){ return URL_SCRIPT.trim() || localStorage.getItem(LS.url) || ''; }
+async function api(accion, extra = {}){
+  const url = getUrl(), clave = localStorage.getItem(LS.key);
+  if (!url || !clave) { abrirConfig(); throw new Error('Falta conectar con Google Sheets'); }
+  let res;
+  try {
+    res = await fetch(url, { method:'POST', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ accion, clave, ...extra }) });
+  } catch (e) { throw new Error('Sin conexión con Google. Revisa internet o la URL.'); }
+  let j; try { j = await res.json(); } catch(e){ throw new Error('Respuesta inesperada. ¿La URL termina en /exec y el acceso es "Cualquier usuario"?'); }
+  if (!j.ok) { if (/clave/i.test(j.error)) abrirConfig(); throw new Error(j.error || 'Error desconocido'); }
+  return j;
+}
+
+async function cargar({silencioso=false}={}){
+  if (!silencioso && !S.loaded) $('#list').innerHTML = '<div class="loading"><div class="spin"></div>Cargando pacientes…</div>';
+  $('#btnRefresh').disabled = true;
+  try {
+    const j = await api('listar');
+    S.enc = j.encabezados; S.pacientes = j.pacientes; S.loaded = true; S.lastSync = new Date();
+    render();
+  } catch (e) {
+    if (!S.loaded) $('#list').innerHTML = `<div class="empty"><b>No se pudo cargar</b>${esc(e.message)}</div>`;
+    else if (!silencioso) toast(e.message, {error:true});
+  } finally { $('#btnRefresh').disabled = false; marcarSync(); }
+}
+function marcarSync(){
+  if (!S.lastSync) return;
+  $('#sync').textContent = 'Sincronizado ' + S.lastSync.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ===================== Render ===================== */
+function filtrados(){
+  const q = norm(S.q);
+  return S.pacientes
+    .filter(p => S.tab === '*' || estadoCanon(p[C.estado]) === S.tab)
+    .filter(p => !q || [C.nombre, C.rut, C.comuna, C.modalidad, C.dir].some(k => norm(p[k]).includes(q))
+                    || norm(p[C.rut]).replace(/[.\-]/g,'').includes(q.replace(/[.\-]/g,'')))
+    .sort((a,b) => b._fila - a._fila); // el último agregado arriba
+}
+
+function render(){
+  // pestañas con contador
+  const cuenta = t => t === '*' ? S.pacientes.length : S.pacientes.filter(p => estadoCanon(p[C.estado]) === t).length;
+  $('#tabs').innerHTML = TABS.map(t =>
+    `<button class="tab" role="tab" aria-selected="${S.tab===t.id}" data-tab="${esc(t.id)}">${esc(t.label)}<span class="n">${cuenta(t.id)}</span></button>`
+  ).join('');
+
+  const lista = filtrados();
+  if (!lista.length){
+    $('#list').innerHTML = `<div class="empty"><b>${S.q ? 'Sin resultados' : 'No hay pacientes aquí'}</b>${S.q ? 'Prueba con otra búsqueda o revisa la pestaña “Todos”.' : 'Usa “+ Nuevo paciente” para agregar uno.'}</div>`;
+    return;
+  }
+  $('#list').innerHTML = '<div class="grid">' + lista.map(tarjeta).join('') + '</div>';
+}
+
+function tarjeta(p){
+  const est = p[C.estado] || 'Sin estado';
+  const edad = p[C.edad] || edadDesde(p[C.fnac+'__iso'] || isoDesdeTexto(p[C.fnac]));
+  const facts = [];
+  if (!vacio(p[C.modalidad])) facts.push(`<b>${esc(p[C.modalidad])}</b>`);
+  if (!vacio(p[C.sesiones])) facts.push(`<span>Sesiones/mes</span> <b>${esc(p[C.sesiones])}</b>`);
+  if (!vacio(p[C.comuna])) facts.push(`<span>${esc(p[C.comuna])}</span>`);
+  const links = LINK_COLS.map(h => {
+    const url = p[h+'__link'];
+    if (!url) return '';
+    const txt = vacio(p[h]) ? h : p[h];
+    return `<a class="lnk" href="${esc(url)}" target="_blank" rel="noopener" data-stop title="${esc(h)}: ${esc(txt)}">${h===C.carpeta?'📁':'📄'} ${esc(h)}</a>`;
+  }).join('');
+  const informe = esVerdadero(p[C.informe]) ? '<span class="flag">Hacer informe</span>' : '';
+  return `<article class="card" data-fila="${p._fila}" tabindex="0">
+    <div class="row1">
+      <div style="flex:1;min-width:0">
+        <div class="name">${esc(p[C.nombre] || '(sin nombre)')}</div>
+        <div class="sub">${esc(p[C.rut] || '')}${edad ? ' · ' + esc(edad) + ' años' : ''}</div>
+      </div>
+      <button class="pill btnpill ${claseEstado(est)}" data-estado="${p._fila}" data-stop title="Cambiar estado">${esc(est)} ▾</button>
+    </div>
+    ${facts.length ? `<div class="facts">${facts.join('')}</div>` : ''}
+    ${(links || informe) ? `<div class="links">${links}${informe}</div>` : ''}
+  </article>`;
+}
+
+/* ===================== Guardado ===================== */
+function porFila(f){ return S.pacientes.find(p => p._fila === +f); }
+
+async function guardarCambios(p, datos, {mensaje, deshacer=true}={}){
+  if (!Object.keys(datos).length) return true;
+  const antes = {}; Object.keys(datos).forEach(k => { antes[k] = LINK_COLS.includes(k) ? {texto:p[k]||'', url:p[k+'__link']||''} : (k===C.fnac ? (p[k+'__iso']||isoDesdeTexto(p[k])) : p[k]); });
+  // actualización optimista
+  const respaldo = {...p};
+  Object.entries(datos).forEach(([k,v]) => {
+    if (LINK_COLS.includes(k)) { p[k] = v.texto; p[k+'__link'] = v.url; }
+    else if (k === C.fnac) { p[k+'__iso'] = v; p[k] = isoAFecha(v); }
+    else p[k] = v;
+  });
+  render();
+  try {
+    const j = await api('guardar', { fila:p._fila, rut:respaldo[C.rut], datos });
+    Object.assign(p, j.paciente);
+    Object.keys(p).forEach(k => { if (!(k in j.paciente)) delete p[k]; });
+    render(); flash(p._fila);
+    toast(mensaje || 'Guardado en Google Sheets', deshacer ? {accion: () => guardarCambios(p, antes, {mensaje:'Cambio deshecho', deshacer:false})} : {});
+    return true;
+  } catch (e) {
+    Object.keys(p).forEach(k => delete p[k]); Object.assign(p, respaldo); render();
+    toast('No se guardó: ' + e.message, {error:true});
+    return false;
+  }
+}
+
+async function agregarPaciente(datos){
+  try {
+    const j = await api('agregar', { datos });
+    S.pacientes.push(j.paciente);
+    const est = estadoCanon(j.paciente[C.estado]);
+    if (S.tab !== '*' && est !== S.tab) S.tab = TABS.some(t=>t.id===est) ? est : '*';
+    S.q = ''; $('#q').value = '';
+    render(); flash(j.paciente._fila); window.scrollTo({top:0,behavior:'smooth'});
+    toast(`${j.paciente[C.nombre] || 'Paciente'} agregado`);
+    return true;
+  } catch (e) { toast('No se agregó: ' + e.message, {error:true}); return false; }
+}
+
+function flash(fila){
+  const el = document.querySelector(`.card[data-fila="${fila}"]`);
+  if (el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+
+/* ===================== Formulario editar / nuevo ===================== */
+let editando = null; // paciente o null (nuevo)
+
+function campo(h, valor, extra={}){
+  const id = 'f_' + btoa(unescape(encodeURIComponent(h))).replace(/=/g,'');
+  const full = extra.full ? ' full' : '';
+  if (h === C.estado){
+    const actual = estadoCanon(valor) || 'Activo';
+    return `<div class="f full"><label>Estado</label><div class="seg" data-campo="${esc(h)}" data-valor="${esc(actual)}">${
+      ESTADOS.map(e => `<button type="button" aria-pressed="${e===actual}" data-v="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`;
+  }
+  if (h === C.modalidad){
+    const todas = [...new Set([...Object.values(MODALIDADES).flat(), ...S.pacientes.map(p=>p[C.modalidad]).filter(Boolean)])];
+    return `<div class="f${full}"><label for="${id}">Modalidad</label><input id="${id}" data-campo="${esc(h)}" list="dlMod" value="${esc(valor)}" autocomplete="off">
+      <datalist id="dlMod">${todas.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>`;
+  }
+  if (h === C.comuna){
+    const comunas = [...new Set(S.pacientes.map(p=>p[C.comuna]).filter(v=>!vacio(v)))];
+    return `<div class="f${full}"><label for="${id}">Comuna</label><input id="${id}" data-campo="${esc(h)}" list="dlCom" value="${esc(valor)}" autocomplete="off">
+      <datalist id="dlCom">${comunas.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>`;
+  }
+  if (h === C.fnac){
+    return `<div class="f${full}"><label for="${id}">Fecha de nacimiento</label><input id="${id}" type="date" data-campo="${esc(h)}" value="${esc(extra.iso||'')}"></div>`;
+  }
+  if (h === C.edad){
+    return `<div class="f${full}"><label for="${id}">Edad</label><input id="${id}" inputmode="numeric" data-campo="${esc(h)}" value="${esc(valor)}"><span class="hint">Se calcula sola desde la fecha de nacimiento.</span></div>`;
+  }
+  if (h === C.sesiones){
+    return `<div class="f${full}"><label for="${id}">Sesiones al mes</label><input id="${id}" inputmode="numeric" data-campo="${esc(h)}" value="${esc(valor)}"></div>`;
+  }
+  if (h === C.informe){
+    return `<label class="check f full" style="flex-direction:row"><input type="checkbox" data-campo="${esc(h)}" ${esVerdadero(valor)?'checked':''}> <span>Hacer informe</span></label>`;
+  }
+  if (LINK_COLS.includes(h)){
+    return `<div class="f full"><label for="${id}">${esc(h)} — enlace</label><input id="${id}" type="url" data-campo="${esc(h)}" data-link="1" data-texto="${esc(valor)}" value="${esc(extra.link||'')}" placeholder="Pega aquí el enlace de Google Drive">
+      ${!vacio(valor) ? `<span class="hint">Texto en la planilla: ${esc(valor)}</span>` : ''}</div>`;
+  }
+  const req = h === C.nombre ? ' required' : '';
+  return `<div class="f${full}"><label for="${id}">${esc(h)}</label><input id="${id}" data-campo="${esc(h)}" value="${esc(valor)}"${req}></div>`;
+}
+
+function abrirEditor(p){
+  editando = p || null;
+  $('#editTitle').textContent = p ? (p[C.nombre] || 'Paciente') : 'Nuevo paciente';
+  $('#btnSave').textContent = p ? 'Guardar cambios' : 'Agregar paciente';
+  const v = h => p ? (typeof p[h] === 'boolean' ? p[h] : (p[h] ?? '')) : '';
+  const enc = S.enc.length ? S.enc.filter(Boolean) : Object.values(C);
+  const conocidas = new Set(Object.values(C));
+  const grupos = [
+    ['Datos personales', [C.nombre, C.rut, C.fnac, C.edad]],
+    ['Tratamiento', [C.estado, C.modalidad, C.sesiones, C.informe]],
+    ['Dirección', [C.dir, C.comuna]],
+    ['Documentos', [C.ficha, C.carpeta]],
+    ['Otros', enc.filter(h => !conocidas.has(h))]
+  ];
+  let html = '';
+  grupos.forEach(([titulo, cols]) => {
+    const presentes = cols.filter(h => enc.includes(h));
+    if (!presentes.length) return;
+    html += `<div class="sect">${titulo}</div>`;
+    presentes.forEach(h => {
+      const extra = {};
+      if (h === C.fnac) extra.iso = p ? (p[h+'__iso'] || isoDesdeTexto(p[h])) : '';
+      if (LINK_COLS.includes(h)) extra.link = p ? (p[h+'__link'] || '') : '';
+      if (h === C.dir) extra.full = false;
+      html += campo(h, p ? v(h) : (h === C.estado ? 'Activo' : ''), extra);
+    });
+  });
+  $('#fields').innerHTML = html;
+
+  // fecha -> edad
+  const fn = $('#fields [data-campo="'+C.fnac+'"]'), ed = $('#fields [data-campo="'+C.edad+'"]');
+  if (fn && ed) fn.addEventListener('change', () => { const e = edadDesde(fn.value); if (e) ed.value = e; });
+  // botones de estado
+  $('#fields').querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    seg.dataset.valor = b.dataset.v;
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const mod = $('#fields [data-campo="'+C.modalidad+'"]');
+    const ops = MODALIDADES[b.dataset.v] || [];
+    if (mod && ops.length && !ops.includes(mod.value)) mod.value = ops.length === 1 ? ops[0] : '';
+    if (mod && ops.length > 1) mod.focus();
+  }));
+  $('#dlgEdit').showModal();
+  if (!p) setTimeout(() => $('#fields [data-campo="'+C.nombre+'"]')?.focus(), 50);
+}
+
+function leerFormulario(){
+  const datos = {};
+  $('#fields').querySelectorAll('[data-campo]').forEach(el => {
+    const h = el.dataset.campo;
+    if (el.classList.contains('seg')) datos[h] = el.dataset.valor;
+    else if (el.type === 'checkbox') datos[h] = el.checked;
+    else if (el.dataset.link) datos[h] = { texto: el.dataset.texto || '', url: el.value.trim() };
+    else datos[h] = el.value.trim();
+  });
+  return datos;
+}
+
+$('#formEdit').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const datos = leerFormulario();
+  if (!datos[C.nombre]) { toast('Falta el nombre', {error:true}); return; }
+  const btn = $('#btnSave'); btn.disabled = true; btn.textContent = 'Guardando…';
+  let ok;
+  if (editando){
+    const p = editando, cambios = {};
+    Object.entries(datos).forEach(([h, v]) => {
+      if (LINK_COLS.includes(h)) { if ((p[h+'__link']||'') !== v.url) cambios[h] = v; }
+      else if (h === C.fnac) { if ((p[h+'__iso'] || isoDesdeTexto(p[h])) !== v) cambios[h] = v; }
+      else if (typeof v === 'boolean') { if (esVerdadero(p[h]) !== v) cambios[h] = v; }
+      else if (String(p[h] ?? '') !== v) cambios[h] = v;
+    });
+    if (!Object.keys(cambios).length) { $('#dlgEdit').close(); btn.disabled = false; return; }
+    $('#dlgEdit').close();
+    ok = await guardarCambios(p, cambios, {mensaje:`${p[C.nombre]} actualizado`});
+  } else {
+    // en un paciente nuevo no se envían campos vacíos ni la casilla sin marcar
+    Object.keys(datos).forEach(h => {
+      const v = datos[h];
+      if (v === false || v === '' || (v && typeof v === 'object' && !v.url)) delete datos[h];
+    });
+    ok = await agregarPaciente(datos);
+    if (ok) $('#dlgEdit').close();
+  }
+  btn.disabled = false; btn.textContent = editando ? 'Guardar cambios' : 'Agregar paciente';
+});
+
+/* ===================== Cambio rápido de estado ===================== */
+let estP = null, estSel = null, modSel = null;
+function abrirEstado(p){
+  estP = p; estSel = estadoCanon(p[C.estado]) || 'Activo'; modSel = p[C.modalidad] || '';
+  $('#estTitle').textContent = p[C.nombre] || 'Cambiar estado';
+  pintarEstado(); $('#dlgEstado').showModal();
+}
+function pintarEstado(){
+  $('#estSeg').innerHTML = ESTADOS.map(e => `<button type="button" aria-pressed="${e===estSel}" data-v="${esc(e)}">${esc(e)}</button>`).join('');
+  const ops = MODALIDADES[estSel] || [];
+  if (!ops.includes(modSel)) modSel = ops.length === 1 ? ops[0] : (estadoCanon(estP[C.estado]) === estSel ? modSel : '');
+  $('#modSeg').innerHTML = ops.map(m => `<button type="button" aria-pressed="${m===modSel}" data-v="${esc(m)}">${esc(m)}</button>`).join('')
+    || '<span class="hint">—</span>';
+}
+$('#estSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; estSel = b.dataset.v; pintarEstado(); });
+$('#modSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; modSel = b.dataset.v; pintarEstado(); });
+$('#btnEstOk').addEventListener('click', async () => {
+  const p = estP, cambios = {};
+  if (estadoCanon(p[C.estado]) !== estSel || p[C.estado] !== estSel) cambios[C.estado] = estSel;
+  if (modSel && p[C.modalidad] !== modSel) cambios[C.modalidad] = modSel;
+  if ((MODALIDADES[estSel]||[]).length > 1 && !modSel){ toast('Elige una modalidad', {error:true}); return; }
+  $('#dlgEstado').close();
+  const tabLabel = (TABS.find(t => t.id === estSel) || {}).label || estSel;
+  await guardarCambios(p, cambios, {mensaje: cambios[C.estado] ? `${p[C.nombre]} → ${estSel}${S.tab!=='*' && S.tab!==estSel ? ' (ver en “'+tabLabel+'”)' : ''}` : `${p[C.nombre]} actualizado`});
+});
+
+/* ===================== Configuración ===================== */
+function abrirConfig(){
+  const fija = !!URL_SCRIPT.trim();
+  $('#cfgUrlBox').hidden = fija; $('#cfgUrl').required = !fija;
+  $('#dlgConfig h2').textContent = fija ? 'Ingresa tu clave' : 'Conectar con Google Sheets';
+  $('#cfgUrl').value = localStorage.getItem(LS.url) || '';
+  $('#cfgKey').value = localStorage.getItem(LS.key) || '';
+  if (!$('#dlgConfig').open) $('#dlgConfig').showModal();
+}
+$('#formConfig').addEventListener('submit', ev => {
+  ev.preventDefault();
+  if (!URL_SCRIPT.trim()) localStorage.setItem(LS.url, $('#cfgUrl').value.trim());
+  localStorage.setItem(LS.key, $('#cfgKey').value);
+  $('#dlgConfig').close(); S.loaded = false; cargar();
+});
+$('#btnLogout').addEventListener('click', () => {
+  localStorage.removeItem(LS.url); localStorage.removeItem(LS.key);
+  S = {...S, pacientes:[], enc:[], loaded:false};
+  $('#cfgUrl').value = ''; $('#cfgKey').value = '';
+  render();
+  $('#list').innerHTML = '<div class="empty"><b>Desconectado</b>Ingresa la clave para ver los pacientes.</div>';
+});
+
+/* ===================== Eventos generales ===================== */
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); return; }
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { S.tab = tab.dataset.tab; render(); return; }
+  const est = e.target.closest('[data-estado]');
+  if (est) { e.stopPropagation(); abrirEstado(porFila(est.dataset.estado)); return; }
+  if (e.target.closest('[data-stop]')) return;
+  const card = e.target.closest('.card');
+  if (card) abrirEditor(porFila(card.dataset.fila));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList?.contains('card')) abrirEditor(porFila(e.target.dataset.fila));
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && !document.querySelector('dialog[open]')) { e.preventDefault(); $('#q').focus(); }
+});
+// cerrar diálogo al tocar fuera
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+$('#q').addEventListener('input', e => { S.q = e.target.value; render(); });
+$('#btnNew').addEventListener('click', () => abrirEditor(null));
+$('#fab').addEventListener('click', () => abrirEditor(null));
+$('#btnRefresh').addEventListener('click', () => cargar().then(() => S.loaded && toast('Actualizado desde Google Sheets')));
+$('#btnConfig').addEventListener('click', abrirConfig);
+// al volver a la pestaña, trae cambios hechos directamente en la planilla
+let ultimoFoco = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S.loaded && Date.now() - ultimoFoco > 15000 && !document.querySelector('dialog[open]')) cargar({silencioso:true});
+  ultimoFoco = Date.now();
+});
+
+/* ===================== Inicio ===================== */
+render();
+if (getUrl() && localStorage.getItem(LS.key)) cargar();
+else { $('#list').innerHTML = '<div class="empty"><b>Bienvenido</b>Conecta tu planilla para empezar.</div>'; abrirConfig(); }
+</script>
+</body>
+</html>
