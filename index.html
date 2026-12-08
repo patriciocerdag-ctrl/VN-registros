@@ -57,6 +57,7 @@
   @keyframes flash{0%{box-shadow:0 0 0 4px var(--brand-soft);border-color:var(--brand)}100%{}}
   .row1{display:flex;align-items:flex-start;gap:10px}
   .name{font-weight:650;font-size:17px;line-height:1.25}
+  .ape{font-weight:500;font-size:14px;color:var(--muted);margin-left:4px}
   .sub{color:var(--muted);font-size:14px}
   .pill{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;border:0;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
   .st-activo{background:var(--activo-bg);color:var(--activo)}
@@ -144,7 +145,7 @@
       <div class="tabs" role="tablist" id="tabs"></div>
       <div class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Buscar por nombre, RUT o comuna…" autocomplete="off">
+        <input id="q" type="search" placeholder="Buscar por nombre, apellido, RUT o comuna…" autocomplete="off">
       </div>
     </div>
   </div>
@@ -213,7 +214,7 @@ const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbw6T9FAo6iBFGT5v1wOD
 
 /* ===================== Configuración de columnas ===================== */
 const C = {
-  nombre:'Nombre', rut:'RUT', edad:'Edad', fnac:'Fecha nacimiento', estado:'Estado',
+  nombre:'Nombre', apellidos:'Apellidos', rut:'RUT', edad:'Edad', fnac:'Fecha nacimiento', estado:'Estado',
   modalidad:'Modalidad', sesiones:'Número sesiones al mes', dir:'Dirección',
   comuna:'Comuna', ficha:'Ficha', carpeta:'Carpeta', informe:'Hacer informe'
 };
@@ -311,7 +312,8 @@ function filtrados(){
   const q = norm(S.q);
   return S.pacientes
     .filter(p => S.tab === '*' || estadoCanon(p[C.estado]) === S.tab)
-    .filter(p => !q || [C.nombre, C.rut, C.comuna, C.modalidad, C.dir].some(k => norm(p[k]).includes(q))
+    .filter(p => !q || [C.nombre, C.apellidos, C.rut, C.comuna, C.modalidad, C.dir].some(k => norm(p[k]).includes(q))
+                    || norm((p[C.nombre]||'') + ' ' + (p[C.apellidos]||'')).includes(q)
                     || norm(p[C.rut]).replace(/[.\-]/g,'').includes(q.replace(/[.\-]/g,'')))
     .sort((a,b) => b._fila - a._fila); // el último agregado arriba
 }
@@ -348,7 +350,7 @@ function tarjeta(p){
   return `<article class="card" data-fila="${p._fila}" tabindex="0">
     <div class="row1">
       <div style="flex:1;min-width:0">
-        <div class="name">${esc(p[C.nombre] || '(sin nombre)')}</div>
+        <div class="name">${esc(p[C.nombre] || '(sin nombre)')}${vacio(p[C.apellidos]) ? '' : ` <span class="ape">${esc(p[C.apellidos])}</span>`}</div>
         <div class="sub">${esc(p[C.rut] || '')}${edad ? ' · ' + esc(edad) + ' años' : ''}</div>
       </div>
       <button class="pill btnpill ${claseEstado(est)}" data-estado="${p._fila}" data-stop title="Cambiar estado">${esc(est)} ▾</button>
@@ -431,6 +433,9 @@ function campo(h, valor, extra={}){
   if (h === C.edad){
     return `<div class="f${full}"><label for="${id}">Edad</label><input id="${id}" inputmode="numeric" data-campo="${esc(h)}" value="${esc(valor)}"><span class="hint">Se calcula sola desde la fecha de nacimiento.</span></div>`;
   }
+  if (h === C.apellidos){
+    return `<div class="f${full}"><label for="${id}">Apellidos</label><input id="${id}" data-campo="${esc(h)}" value="${esc(valor)}" placeholder="Paterno y materno" autocomplete="off"></div>`;
+  }
   if (h === C.sesiones){
     return `<div class="f${full}"><label for="${id}">Sesiones al mes</label><input id="${id}" inputmode="numeric" data-campo="${esc(h)}" value="${esc(valor)}"></div>`;
   }
@@ -447,13 +452,13 @@ function campo(h, valor, extra={}){
 
 function abrirEditor(p){
   editando = p || null;
-  $('#editTitle').textContent = p ? (p[C.nombre] || 'Paciente') : 'Nuevo paciente';
+  $('#editTitle').textContent = p ? ([p[C.nombre], vacio(p[C.apellidos]) ? '' : p[C.apellidos]].filter(Boolean).join(' ') || 'Paciente') : 'Nuevo paciente';
   $('#btnSave').textContent = p ? 'Guardar cambios' : 'Agregar paciente';
   const v = h => p ? (typeof p[h] === 'boolean' ? p[h] : (p[h] ?? '')) : '';
   const enc = S.enc.length ? S.enc.filter(Boolean) : Object.values(C);
   const conocidas = new Set(Object.values(C));
   const grupos = [
-    ['Datos personales', [C.nombre, C.rut, C.fnac, C.edad]],
+    ['Datos personales', [C.nombre, C.apellidos, C.rut, C.fnac, C.edad]],
     ['Tratamiento', [C.estado, C.modalidad, C.sesiones, C.informe]],
     ['Dirección', [C.dir, C.comuna]],
     ['Documentos', [C.ficha, C.carpeta]],
